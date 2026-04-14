@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat with your PDF</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="layout">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">RAG + PDFs</p>
+          <h1>Chat with your PDF</h1>
+          <p class="hero-copy">
+            Sube un PDF, procesa sus fragmentos con embeddings, almacénalos en FAISS
+            y consulta el documento mediante búsqueda semántica y un LLM.
+          </p>
+        </div>
+        <div class="hero-badge">
+          <span>PDF</span>
+          <span>Chunks</span>
+          <span>Embeddings</span>
+          <span>FAISS</span>
+          <span>Semantic Search</span>
+          <span>LLM</span>
+        </div>
+      </section>
+
+      <section class="grid two-columns">
+        <article class="card">
+          <div class="card-header">
+            <h2>1. Subir y procesar PDF</h2>
+            <span class="status-pill" id="upload-status">Esperando archivo</span>
+          </div>
+
+          <form id="upload-form" class="stack">
+            <label class="dropzone" for="pdf-file">
+              <input id="pdf-file" name="file" type="file" accept="application/pdf" required />
+              <span class="dropzone-title">Selecciona un PDF</span>
+              <span class="dropzone-caption">
+                El sistema extraerá texto, hará chunking, embeddings y almacenará los vectores.
+              </span>
+            </label>
+            <button class="primary-btn" type="submit">Procesar documento</button>
+          </form>
+
+          <div id="upload-error" class="message error hidden"></div>
+          <div id="upload-summary" class="summary hidden"></div>
+        </article>
+
+        <article class="card accent-card">
+          <div class="card-header">
+            <h2>Pipeline aplicado</h2>
+          </div>
+          <ol class="pipeline-list">
+            <li>Extracción de texto desde PDF con <code>pypdf</code>.</li>
+            <li>Chunking explícito con <code>RecursiveCharacterTextSplitter</code>.</li>
+            <li>Embeddings para cada fragmento y para la consulta.</li>
+            <li>Vector store local con <code>FAISS</code>.</li>
+            <li>Búsqueda semántica <code>top-k</code> sobre los vectores.</li>
+            <li>Recuperación de contexto para construir la respuesta final con un LLM.</li>
+          </ol>
+        </article>
+      </section>
+
+      <section class="grid two-columns">
+        <article class="card">
+          <div class="card-header">
+            <h2>2. Hacer preguntas al PDF</h2>
+            <span class="status-pill muted" id="question-status">Documento no cargado</span>
+          </div>
+
+          <form id="question-form" class="stack">
+            <label for="question-input">Pregunta</label>
+            <textarea
+              id="question-input"
+              rows="4"
+              placeholder="Ejemplo: ¿Cuál es el objetivo principal del documento?"
+              disabled
+              required
+            ></textarea>
+
+            <div class="inline-fields">
+              <div>
+                <label for="top-k-input">Top-k chunks</label>
+                <input id="top-k-input" type="number" min="1" max="8" value="3" />
+              </div>
+              <button class="primary-btn" id="ask-button" type="submit" disabled>
+                Preguntar al documento
+              </button>
+            </div>
+          </form>
+
+          <div id="question-error" class="message error hidden"></div>
+          <div id="answer-panel" class="answer-panel hidden"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>3. Chunks recuperados</h2>
+            <span class="status-pill muted">Contexto visible</span>
+          </div>
+          <div id="chunks-panel" class="chunks-panel empty">
+            Cuando hagas una pregunta, aquí aparecerán los fragmentos recuperados que
+            se usaron para responder.
+          </div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Historial rápido</h2>
+        </div>
+        <div id="history-panel" class="history-panel empty">
+          Las preguntas y respuestas más recientes se mostrarán aquí.
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
+
